@@ -3,12 +3,33 @@
   "minCindyVersion": "0.1.136",
   "id": "murphy-research-desk",
   "name": "投资 Research Desk",
-  "description": "统一投资工作台：12 个固定观察槽位、图表与事件联动、消息看板、投资日记与验证提醒；行情来自本机 Alpaca 连接、Yahoo 兜底、CBOE 官方指数 CSV 与 FRED 宏观序列。",
-  "whenToUse": "查看投资观察台快照与数据缺口、刷新行情与指数、把研究结果批次入库、查询消息看板与待验证事项、给投资日记提交 AI 整理草稿、同步定时任务运行状态时使用。",
-  "version": "2.0.1",
-  "releaseNotes": "修复三个半导体观察槽位未关联 SEMIS_AI / SEMIS_BROAD / SEMIS_CYCLE 序列、入库后仍显示缺失的问题；保留来源口径和观测日期。",
+  "description": "统一投资工作台：13 个固定观察槽位与市场概览、图表与事件联动、大事件日历与时间轴、消息看板、投资日记（五步分析与候选标的、验证提醒）、外部观点（X 关注圈日摘要、高赞原声与共识差周报）、周复盘、策略库与本地回测、决定卡（六档动作、截止时限、预算与纪律检查，只记录与提醒、不产生买卖建议）；行情来自本机 Alpaca SIP 增量日线（重叠修订、口径变化整段重取）、CBOE 官方指数 CSV 与 FRED 宏观序列；默认不使用 Yahoo 兜底。AI 归纳只是研究候选，不当作官方事实，不自动交易、不改投资规则与仓位。",
+  "whenToUse": "查看投资观察台快照与数据缺口、刷新行情与指数、看市场概览与消息看板、查大事件日历与时间轴、记录投资日记并生成五步分析与候选标的、看外部观点日摘要/高赞原声/共识差周报、生成与查看周复盘、管理策略库并跑本地回测、把研究结果批次入库、查询待验证事项、给投资日记提交 AI 整理草稿、同步定时任务运行状态时使用；Murphy 做出买卖/退出决定、追踪决定是否了结、按日期复盘交易纪律时使用决定卡工具。夜间把行情、宏观序列与到期扫描固定入库并核对时用 nightly_sync。",
+  "version": "2.4.0",
+  "releaseNotes": "修复两类「数据不显示」的根因。① KV 覆盖丢标记：/kv 是整对象覆盖写，此前行情缓存直接只写 {snapshot}，把库恢复标记 deskDbPath 等其它键整键抹掉，导致损坏过的默认库被再次打开、13 个槽位全空——现在所有 KV 写入改为读-合-写（kvMergePut）。② 库损坏自愈：启动打开默认库报 malformed 时，自动探测同目录 desk-*.sqlite 副本，取通过完整性检查的一份写入恢复标记并重连（只切指针、不改任何文件）；同时每 ≤6 天经宿主做一次滚动备份（meta 记 last_db_backup_at）。③ 行情源网络层：fred.stlouisfed.org 按 TLS 指纹拦 Node（握手成功但响应永不来）、cdn-api.cboe.com 代理隧道返回坏响应——按主机选通道（FRED 走系统 curl 优先，CBOE 走直连优先），任何通道失败逐级降级并在错误里带全部尝试；FRED/CBOE 超时放宽到 30s。④ 行情批次 RPC 超时 45s→90s（全量窗口 4 批并发时不再整批超时）。",
   "entry": "main.js",
   "tools": [
+    {
+      "name": "restore_marker",
+      "description": "库恢复维护（仅本机）：不带参数=status 查询当前库路径、恢复标记与可用状态；use=同目录 .sqlite 单文件名→把持久库切到该独立副本（须先通过 integrity 校验；旧 desk.sqlite/WAL/SHM 原样保留）；use=null→清除标记回退默认路径。只接受 A-Za-z0-9._- 且 ≤64 字符的相对单文件名，拒绝路径分隔符。不依赖持久库可用。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "use": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "目标独立库文件名；null=清除恢复标记；省略=status 查询"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
     {
       "name": "get_snapshot",
       "description": "读取投资观察台已缓存日线快照（ETF 代理 + CBOE 指数 + FRED 宏观）；包含数据时点与缺失状态，不刷新、不推导交易。",
@@ -20,7 +41,7 @@
     },
     {
       "name": "refresh_market",
-      "description": "刷新行情：本机 Alpaca 连接优先、Yahoo 兜底、CBOE 官方指数 CSV、FRED 宏观；完成后把观测写入 Library 持久库并返回覆盖率。只读金融数据，不访问账户、订单和交易。",
+      "description": "刷新行情：Alpaca SIP 日线按持久库最后日期增量取（首次/缺历史补全窗口，短重叠修订，复权口径变化整段重取）；失败保留上次缓存与时点；CBOE 官方指数 CSV、FRED 宏观原路径；默认不使用 Yahoo。观测写入 Library 持久库并返回覆盖率。只读金融数据，不访问账户、订单和交易。",
       "parameters": {
         "type": "object",
         "properties": {},
@@ -29,7 +50,7 @@
     },
     {
       "name": "get_desk_context",
-      "description": "返回工作台上下文：12 个槽位状态与数据截止、研究池版本、待验证与消息计数、最近失败。不包含私人日记正文。",
+      "description": "返回工作台上下文：13 个槽位状态与数据截止、研究池版本、待验证与消息计数、最近失败。不包含私人日记正文。",
       "parameters": {
         "type": "object",
         "properties": {},
@@ -193,7 +214,7 @@
               },
               "items": {
                 "type": "array",
-                "description": "消息条目（事件/观点/报告/健康/验证）",
+                "description": "消息条目（事件/观点/报告/健康/验证）。机会或当前风险须有证据和下一验证，设置 actionable=true 并在 topics 加 investment-opportunity 或 active-risk。到期扫描使用 health。",
                 "items": {
                   "type": "object",
                   "properties": {
@@ -269,6 +290,10 @@
                     },
                     "coverage_note": {
                       "type": "string"
+                    },
+                    "calendar": {
+                      "type": "object",
+                      "description": "事件元数据，含原始时区、范围、状态、发布值和出处。"
                     }
                   },
                   "required": [
@@ -295,7 +320,7 @@
     },
     {
       "name": "list_updates",
-      "description": "按视图（needs=需我处理 / updates=重点更新 / opinions=观点流 / health=运行健康）或 kind、topic、symbol、日期区间查询消息；每个逻辑事件返回最新版本，附已读/已处理状态。",
+      "description": "按视图（opportunities=潜在机会 / risks=当前风险 / problems=发现的问题；支持重点更新、观点流、运行健康及待验证）或 kind、topic、symbol、日期区间查询消息；每个逻辑事件返回最新版本，附已读/已处理状态。",
       "parameters": {
         "type": "object",
         "properties": {
@@ -303,6 +328,9 @@
             "type": "string",
             "enum": [
               "needs",
+              "opportunities",
+              "risks",
+              "problems",
               "updates",
               "opinions",
               "health"
@@ -336,6 +364,18 @@
           },
           "offset": {
             "type": "number"
+          },
+          "event_from": {
+            "type": "string",
+            "description": "事件日期起点（含，北京时间）"
+          },
+          "event_to": {
+            "type": "string",
+            "description": "事件日期终点（含，北京时间）"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "逻辑 ID 前缀"
           }
         },
         "additionalProperties": false
@@ -449,6 +489,376 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "save_decision",
+      "description": "新建一张决定卡：把 Murphy 刚表达的买卖/退出/减仓/建仓决定按六档动作之一钉成必须了结的记录。调用时机：他说「我决定/打算/准备」做某个交易动作。校验必填项（降级或退出必填 deadline_at 与 bad_branch；建立验证仓/升级确认仓必填 reason 与 invalidation；O 侧加风险还必填 thesis_id 与 risk_amount——risk_amount 可由 entry_price、quantity 与含明确失效价的 invalidation 推算，缺这两项按其规则视同未知、不予保存），保存后按其规则做预算与纪律检查并原样返回（通过/未通过/未知）；违规也保存，只带违规标记（如降风险的等待反弹单）。永远不做：不产生或修改买卖建议、不替 Murphy 选六档动作、不因检查未通过而拒绝保存、不修改已建决定卡的字段。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "代码与名称，如 'VST · Vistra'"
+          },
+          "bucket": {
+            "type": "string",
+            "enum": [
+              "O",
+              "H"
+            ],
+            "description": "O=赔率/波段，H=价值；默认 O"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "不投入",
+              "继续观察",
+              "建立验证仓",
+              "升级确认仓",
+              "不加仓",
+              "降级或退出"
+            ],
+            "description": "六档动作之一；建立验证仓/升级确认仓=加风险，降级或退出=降风险"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "数量（股/份/张）"
+          },
+          "order_type": {
+            "type": "string",
+            "enum": [
+              "市价",
+              "可成交限价",
+              "等待反弹单"
+            ],
+            "description": "委托方式；降风险决定若是等待反弹单会带违规标记（降低风险必须可成交）"
+          },
+          "deadline_at": {
+            "type": "string",
+            "description": "最晚执行时间，ISO 日期（YYYY-MM-DD，按上海当日日终理解）或日期时间；降级或退出必填"
+          },
+          "reason": {
+            "type": "string",
+            "description": "一句话：赚哪种钱、为什么是现在；加风险必填"
+          },
+          "bad_branch": {
+            "type": "string",
+            "description": "不反弹/不按预期走时怎么办；降级或退出必填"
+          },
+          "invalidation": {
+            "type": "string",
+            "description": "失效价或失效条件；加风险必填，创建后只能收紧（放宽记未通过）"
+          },
+          "re_entry_condition": {
+            "type": "string",
+            "description": "可选：止损后怎样重新进场"
+          },
+          "entry_price": {
+            "type": "number",
+            "description": "拟入场价（元），加风险决定算预算用"
+          },
+          "risk_amount": {
+            "type": "number",
+            "description": "本笔最大可接受损失（元）。O 侧加风险必填；也可不填，由 entry_price、quantity 与含明确失效价的 invalidation 推算（|入场价 − 失效价| × 数量）"
+          },
+          "thesis_id": {
+            "type": "string",
+            "description": "同一赚钱思路的标识；同一思路跨工具累计不超过 1%R。O 侧加风险必填"
+          },
+          "created_after_the_fact": {
+            "type": "boolean",
+            "description": "成交已经发生、之前没有卡时补记用；记为计划外"
+          }
+        },
+        "required": [
+          "target",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_decisions",
+      "description": "查询决定卡：pending=待执行（已决定/已下单）、overdue=已超截止时间、today=今日截止、all=全部、daily_check=每日待办（无待办返回 silent:true，有待办返回可直接发给 Murphy 的中文提醒文本，末尾带预算使用一行：近 12 个月已实现亏损 + 在途占 R 百分比、上限 3%R；R 未设置时如实提示）。每张卡带创建至今第几天、是否已过截止时间（均按 Asia/Shanghai 计算，存储为 UTC ISO）、预算使用情况（占 R 百分比，不含 R 金额）。只读查询，不做任何修改。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "overdue",
+              "today",
+              "all",
+              "daily_check"
+            ]
+          },
+          "limit": {
+            "type": "number",
+            "description": "默认 100，上限 300"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "resolve_decision",
+      "description": "了结一张决定卡：只允许合法状态迁移 decided → placed → filled，以及 decided/placed → revoked / expired；每次迁移都记入事件日志，不可逆。filled 必须带 fill_price；revoked 必须带 reason 和 has_new_fact（带新事实的撤销在纪律评分中单独计数，不算违规）。永远不做：不凭推断把已报/部成/未知当作完整成交（fill_source 区分本人回报与券商确认）、不跳过 placed 直接 filled、不改已了结的卡。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "decision_id": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "placed",
+              "filled",
+              "revoked",
+              "expired"
+            ],
+            "description": "目标状态"
+          },
+          "fill_price": {
+            "type": "number",
+            "description": "成交价（filled 必填，正数）"
+          },
+          "fill_quantity": {
+            "type": "number",
+            "description": "成交数量，缺省用卡上的数量"
+          },
+          "fill_time": {
+            "type": "string",
+            "description": "成交时间（ISO 日期时间），缺省用当前时间"
+          },
+          "fill_source": {
+            "type": "string",
+            "enum": [
+              "user_reported",
+              "broker_confirmed"
+            ],
+            "description": "user_reported=本人回报，broker_confirmed=券商回报确认；缺省 user_reported"
+          },
+          "reason": {
+            "type": "string",
+            "description": "撤销原因（revoked 必填）"
+          },
+          "has_new_fact": {
+            "type": "boolean",
+            "description": "撤销是否因出现新事实（revoked 必填，须明确 true/false）"
+          },
+          "note": {
+            "type": "string",
+            "description": "可选备注，随迁移记入事件日志"
+          }
+        },
+        "required": [
+          "decision_id",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "note_decision",
+      "description": "给决定卡追加信息，唯一允许的非状态修改，全部经事件日志：note=备注；invalidation=更新失效线（必须声明方向，收紧只记录、放宽会在纪律评分记未通过，仅限未了结的卡）；realized_loss=记录已成交持仓卡的平仓结果（≥0 元，无亏损平仓记 0，盈利不抵扣无须上报；记入后该卡移出在途预算并触发 24 小时冻结计时）。永远不做：不改状态、不改其它字段、不代写撤销原因。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "decision_id": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "description": "备注（≤2000 字）"
+          },
+          "invalidation": {
+            "type": "string",
+            "description": "新失效价或失效条件（仅未了结的卡）"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "收紧",
+              "放宽"
+            ],
+            "description": "失效线变化方向；传 invalidation 时必填"
+          },
+          "realized_loss": {
+            "type": "number",
+            "description": "平仓结果（元，≥0；0=无亏损平仓；仅已成交的加风险持仓卡可记）"
+          }
+        },
+        "required": [
+          "decision_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_risk_settings",
+      "description": "写入可投资资本 R（元）与参数版本。R 属于资本参数：必须由 Murphy 本人明确确认（confirmed_by_murphy: true）才能写入，否则拒绝；AI 无权提议或代改 R。R 金额只在本工具返回中出现，其它工具输出一律以占 R 百分比呈现。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "r_amount": {
+            "type": "number",
+            "description": "可投资资本 R（元，正数；生活费与应急现金已剔除的口径）"
+          },
+          "params_version": {
+            "type": "string",
+            "description": "参数版本标识（如确认日期）；缺省用写入日期"
+          },
+          "confirmed_by_murphy": {
+            "type": "boolean",
+            "description": "必须为 true 才会写入"
+          }
+        },
+        "required": [
+          "r_amount",
+          "confirmed_by_murphy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_discipline",
+      "description": "按日期范围（默认最近 30 天，按 Asia/Shanghai 理解）对每张决定卡逐条规则评分：单笔 ≤0.5%R、同思路 ≤1%R、滚动 ≤3%R、24 小时冻结、降风险委托可成交、失效线不放宽、计划内执行、降风险按时限了结；每条只给通过/未通过/未知，带新事实的撤销单独计数，不打综合分。H 侧护栏本期未实现，如实返回未知。只复盘纪律，不构成买卖建议；金额以占 R 百分比呈现。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "起始日期（YYYY-MM-DD 或 ISO 日期时间）"
+          },
+          "to": {
+            "type": "string",
+            "description": "结束日期（YYYY-MM-DD 或 ISO 日期时间）"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "journal_weekly_review",
+      "description": "生成本地私人周复盘草稿。复用保存的笔记、决定卡与成交记录，不修改原始记录。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "week_of": {
+            "type": "string",
+            "description": "可选，北京时间周内日期 YYYY-MM-DD"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_strategies",
+      "description": "读取本地策略定义、版本和历史运行计数。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "include_versions": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "strategy_backtest",
+      "description": "按冻结参数重跑本地 SPY/JNK 日线研究回测并关联日记。输入明确的入场阈值和方向。仅使用已存历史行情。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "strategy_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "note_id": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "strategy_params": {
+            "type": "object",
+            "properties": {
+              "entry_z": {
+                "type": "number"
+              },
+              "entry_when": {
+                "type": "string",
+                "enum": [
+                  "above",
+                  "below"
+                ]
+              },
+              "exit_z": {
+                "type": "number"
+              },
+              "exit_when": {
+                "type": "string",
+                "enum": [
+                  "above",
+                  "below"
+                ]
+              },
+              "window": {
+                "type": "integer"
+              },
+              "min_points": {
+                "type": "integer"
+              },
+              "hold_days": {
+                "type": "integer"
+              },
+              "cost_bps": {
+                "type": "number"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "long_ratio",
+                  "short_ratio"
+                ]
+              }
+            },
+            "required": [
+              "entry_z",
+              "entry_when"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "strategy_id",
+          "request_id",
+          "start",
+          "end",
+          "strategy_params"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "nightly_sync",
+      "description": "Research Desk 夜间固定入库，一次调用完成，数据不经过模型：刷新行情、采集并入库宏观序列（FRED/CBOE）、到期扫描入库，再回读核对。无参数。回执只给结论：ok、notify、message、problems、各项计数。notify=true 表示有步骤失败或有新增到期的 Current 卡，需要提醒 Murphy；false 时调用方应静默。重复调用幂等。只读外部数据，不续期任何 Current，不产生买卖建议。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
     }
   ],
   "command": "research-desk",
@@ -460,10 +870,15 @@
   },
   "network": {
     "hosts": [
-      "query1.finance.yahoo.com",
       "data.alpaca.markets",
       "cdn-api.cboe.com",
       "fred.stlouisfed.org"
+    ]
+  },
+  "preview": {
+    "hosts": [
+      "market.etftrack.cc.cd",
+      "dog.etftrack.cc.cd"
     ]
   },
   "library": true,
@@ -472,5 +887,8 @@
     "protocol": "json-rpc-stdio",
     "lifecycle": "on-demand",
     "idleTimeoutSeconds": 120
+  },
+  "agent": {
+    "tasks": true
   }
 }
