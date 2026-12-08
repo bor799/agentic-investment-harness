@@ -26,5 +26,5 @@ source_paths:
 
 | 镜像副本 | 原始路径 | 标题 | 旧角色 | backlog 动作 |
 |---|---|---|---|---|
-| [[90_AUTOMATION/PROMPTS/CURRENT_CANDIDATES/.claude/agents/ai-cycle-cross-market-v2.md]] | [[.claude/agents/ai-cycle-cross-market-v2.md]] | ai-cycle-cross-market-v2 | `legacy_claude_automation` | `promote_or_copy_current_runtime_after_manual_check` |
-| [[90_AUTOMATION/PROMPTS/CURRENT_CANDIDATES/.claude/commands/ai-cycle-cross-market-v2.md]] | [[.claude/commands/ai-cycle-cross-market-v2.md]] | ai-cycle-cross-market-v2 | `legacy_claude_automation` | `promote_or_copy_current_runtime_after_manual_check` |
+| [[90_AUTOMATION/PROMPTS/CURRENT_CANDIDATES/.claude/agents/ai-cycle-cross-market-v2.md]] | [[90_AUTOMATION/ARCHIVE/legacy_claude_config/agents/ai-cycle-cross-market-v2.md]] | ai-cycle-cross-market-v2 | `legacy_claude_automation` | `promote_or_copy_current_runtime_after_manual_check` |
+| [[90_AUTOMATION/PROMPTS/CURRENT_CANDIDATES/.claude/commands/ai-cycle-cross-market-v2.md]] | [[90_AUTOMATION/ARCHIVE/legacy_claude_config/commands/ai-cycle-cross-market-v2.md]] | ai-cycle-cross-market-v2 | `legacy_claude_automation` | `promote_or_copy_current_runtime_after_manual_check` |

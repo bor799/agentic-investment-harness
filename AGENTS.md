@@ -93,7 +93,6 @@ Reviewer。
 | 哲学候选 | `01_道/PHILOSOPHY_INBOX/` |
 | 吸收回执 | `05_EVIDENCE_META/_SYSTEM/ABSORPTION_RECEIPTS/` |
 | 领域 Outlook（兼容 State） | `03_STATE/DOMAIN_MODELS/<domain>/` |
-| 领域失败案例 | `04_CASE_GYM/ERROR_LIBRARY/DOMAIN_FAILURES/<domain>/<thesis_id>.md` |
 | 未核验自动化候选 | `90_AUTOMATION/RUNTIME/STAGING/<root_source_id>--<input_hash>.json` |
 | 脱敏自动化日志 | `90_AUTOMATION/RUN_LOG/<root_source_id>--<input_hash>.json` |
 | 方法变化 | **只在对话形成 proposal**，不直接落盘 |
@@ -193,7 +192,7 @@ process_depth: quick | reviewed
 ## 6. 调研文章归档（沿用既有硬规则）
 
 - 单一标的调研：先搜索现有标的目录，放到对应标的目录下面，优先使用已有目录，不另起孤岛目录。
-- 多个标的、组合比较、跨标的主题、场景分析：统一放到 `分析报告/archive/`。
+- 多个标的、组合比较、跨标的主题、场景分析：统一放到 `归档/分析报告/archive/`。
 - 文件名统一使用 `YYMMDD标的_内容.md`。
 - 长报告必须保留，但进入分析体系的是萃取版：
   - 萃取版：`YYMMDD标的_内容.md`
@@ -221,7 +220,7 @@ process_depth: quick | reviewed
 - `02_术/TRADING_SYSTEM/00_DECISION_CONTRACT.md` → 四票与六档动作
 - `02_术/TRADING_SYSTEM/02_CAPITAL_AND_EXECUTION.md` → 资本、风险、期权、成交
 - `02_术/SKILLS/BEHAVIOR_REVIEW.md` → 九问反方审查与冷静期
-- `归档/分析报告/260719组合_行为纠偏与资本纪律操作系统.md` → 行为纠偏细节（位于 `归档/`，作 P1 reference，不再做权威授权）
+- 行为纠偏细节：`归档/分析报告/archive/` 下 260719 组合行为纠偏与资本纪律操作系统（已标记 retired，作 P1 reference，不再做权威授权，本文件不链接正文）
 
 旧报告中的固定权重总分、固定证据加分、强制单点概率和无总资本分母的"计划仓位比例"不得授权交易。
 
@@ -244,7 +243,7 @@ process_depth: quick | reviewed
 - 用户明确说"本周信息源"、给出具体目录、指定主题/标的，或明确说"两边都要"时，按指令直接执行，不重复询问。
 - 李继刚 `ljg-read` 技能自带的默认写入路径不得覆盖用户的路由选择。
 
-完整路由说明：`/Users/murphy/Documents/Obsidian Vault/信息源/信源与主题笔记路由规则.md`。
+完整路由说明见 Obsidian vault《信源与主题笔记路由规则》（仓库外文档，本仓库不维护副本）。
 
 ---
 
@@ -256,7 +255,7 @@ process_depth: quick | reviewed
 - 旧认知模型、旧 `_meta` 账本 → 已降为历史兼容入口；
 - 旧 `/70` scorecard → 已被 `05_EVIDENCE_META/ARCHIVE/SUPERSEDED_STATE/OLD_SCORECARDS_INDEX.md` 标记降权；
 - 旧长报告中"最高效力、已吸收、采纳"等旧标签 → 不自动授权当前交易或哲学；
-- `.claude/agents/` 与 `.claude/commands/` 旧 AI 周期 v2 / research loop → 已归档到 `90_AUTOMATION/ARCHIVE/legacy_claude_config/`。
+- 旧 AI 周期 v2 / research loop 的 Claude 配置 → 已归档到 `90_AUTOMATION/ARCHIVE/legacy_claude_config/`。
 
 ---
 

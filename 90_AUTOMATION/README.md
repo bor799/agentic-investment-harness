@@ -104,5 +104,5 @@ automation_run_boundary:
 | [[90_AUTOMATION/PIPELINES/phase2_materialize_governance_automation_batch.py]] | 第四批治理/自动化镜像脚本 |
 | [[90_AUTOMATION/PROMPTS/AI_BELIEF_LOOP]] | AI 原子 belief 候选输入契约 |
 | [[90_AUTOMATION/PIPELINES/ai_belief_loop.py]] | dry-run / 隔离 stage runner |
-| [[90_AUTOMATION/RUNTIME/STAGING/README]] | 未核验候选隔离区 |
+| [[90_AUTOMATION/RUNTIME/README]] | 未核验候选隔离区 |
 | [[90_AUTOMATION/RUN_LOG/README]] | 脱敏运行日志 |

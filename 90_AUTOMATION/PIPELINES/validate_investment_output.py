@@ -1801,6 +1801,53 @@ VALIDATORS = [
 ]
 
 
+CHECK_DOCS = {
+    "G-1": "一次性治理迁移必须逐文件命中冻结 contract 与 SHA256",
+    "V-1": "写入路径必须属于 canonical sink",
+    "V-2": "状态时间自洽：data_cutoff/expires_at/review_date 与 state_status 一致",
+    "V-3": "Reviewer 硬触发场景必须 review_required=true",
+    "V-4": "动作必须属于六档枚举",
+    "V-5": "根来源字段完整（path_or_url 等）",
+    "V-6": "正式写入必须 Reviewer PASS 且路由精确匹配",
+    "V-7": "canonical 保护：拒绝直接修改道/术/Portfolio 正文",
+    "V-8": "修改既有文件前必须存在备份",
+    "V-9": "State 到期扫描结果必须完整可见",
+    "V-10": "DISAGREE 不被静默升级为 PASS",
+    "V-11": "chat_only 时 allowed_write_route 必须留空",
+    "V-12": "BATCH 超过 5 个标的时主输出截断",
+    "V-13": "BATCH 中 legacy_only/missing 占多数时先声明 State 缺失",
+    "V-14": "source_class 必须属于合法分类",
+    "V-15": "仓位参数识别并自动触发 BEHAVIOR_REVIEW",
+    "V-16": "赔率校准状态必须诚实声明",
+    "V-17": "正式 Current 写入必须恢复触发链并分开 Murphy 与 AI",
+    "V-18": "正式 Current 写入必须匹配资产类型验证路径",
+    "V-19": "用户正文不泄露内部代码，unknown 必须可验证",
+    "V-20": "结构先验必须短、未校准且不含动作或资本字段",
+    "D-1": "DOMAIN_MODELS 路径形态合法",
+    "D-2": "domain_id 必须在已登记列表内",
+    "D-3": "outlook_status 必须属于合法枚举",
+    "D-4": "时间三件套 data_cutoff/expires_at/review_date 必填",
+    "D-5": "Domain Outlook 不得包含资本字段或资本动作",
+    "D-6": "Murphy 判断与 AI 推断必须分段分离",
+    "D-7": "写入路径必须命中已登记 canonical sink",
+    "D-8": "last_reviewer 必须含 PASS 与时间戳；DISAGREE 不升 PASS",
+    "K-1": "新内容类型与 canonical 路径精确匹配",
+    "K-2": "belief 必须原子化且可证伪",
+    "K-3": "ljg-invest 投影不得包含禁止内容",
+    "K-4": "同一对象只允许一个 active canonical",
+    "K-5": "合格模式必须双根来源、双复用、显式因果/证伪",
+    "U-1": "belief_update 必须完整且只能给建议",
+    "U-2": "同根来源去重，重复更新拒绝",
+    "U-3": "价格/资金/融资不能越权更新经营 belief",
+    "E-1": "Active Expectation 必须冻结、版本化且可结算",
+    "E-2": "资金指标不得重复计入",
+    "E-3": "更新冻结预期必须提升 forecast_version",
+    "A-1": "自动化不得越权写入非 Staging/Run Log 位置",
+    "A-2": "Staging/Run Log 必须使用精确类型、文件名与降权身份",
+    "A-3": "Run Log 的 created_paths 必须为字符串列表",
+}
+
+
 def run(payload):
     today = _today(payload)
     results = []
@@ -1815,6 +1862,17 @@ def run(payload):
 
 
 def main(argv):
+    if "--list-sinks" in argv:
+        print(json.dumps({"prefixes": CANONICAL_SINK_PREFIXES,
+                          "exact": sorted(CANONICAL_SINK_EXACT),
+                          "protected_paths": CANONICAL_PROTECTED_PATHS,
+                          "protected_prefixes": CANONICAL_PROTECTED_PREFIXES},
+                         ensure_ascii=False, indent=2))
+        return 0
+    if "--list-checks" in argv:
+        print(json.dumps([{"code": code, "doc": CHECK_DOCS.get(code, "")}
+                          for code, _ in VALIDATORS], ensure_ascii=False, indent=2))
+        return 0
     try:
         payload = _read_input(argv)
     except (OSError, json.JSONDecodeError) as e:
