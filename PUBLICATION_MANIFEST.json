@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-20",
+  "generated_at": "2026-12-09",
   "repo": "bor799/agentic-investment-harness",
-  "total_files": 1638,
+  "total_files": 1668,
   "files": [
     {
       "path": ".claude/agents/investment-reviewer.md",
@@ -11469,6 +11469,186 @@
       "rights": "own",
       "reason": "Original content by Murphy or AI-assisted through author interactions",
       "sha256": "aadd399dae043aa50c8cffc8721d1cdbc664213ab129cb8f03aa7954c7eda574"
+    },
+    {
+      "path": "90_AUTOMATION/PIPELINES/lint_harness_docs.py",
+      "include": true,
+      "rights": "own",
+      "reason": "Tooling: instruction-text audit (linter/contract tests), 2026-12-09"
+    },
+    {
+      "path": "90_AUTOMATION/TESTS/test_docs_match_validator.py",
+      "include": true,
+      "rights": "own",
+      "reason": "Tooling: instruction-text audit (linter/contract tests), 2026-12-09"
+    },
+    {
+      "path": "90_AUTOMATION/TESTS/test_lint_harness_docs.py",
+      "include": true,
+      "rights": "own",
+      "reason": "Tooling: instruction-text audit (linter/contract tests), 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/HANDOFF.md",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/desk-journal.js",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/desk-seeds.js",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/desk-strategy.js",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/desk-workspace.js",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/docs/postmortem-2026-12-07.md",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/docs/夜间管道设计.md",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/node/backtest.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/node/backtest_daily.py",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/node/backtest_wf.py",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/ops/RESTORE-RUNBOOK.md",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/ops/guard_daily_check.py",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/backtest.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/credentials.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/desk-calendar-e2e.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/desk-decision.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/desk-journal.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/desk-legacy-db.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/desk-opinions-e2e.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/desk-rollback-compat.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/desk-strategy-flow.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/desk-strategy.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/desk-workspace.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/fixtures/synthetic_daily.csv",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/fixtures/synthetic_intraday.csv",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/lib/desk-flow-harness.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
+    },
+    {
+      "path": "projects/research-desk/tests/nightly-sync.test.cjs",
+      "include": true,
+      "rights": "own",
+      "reason": "Registered for publication completeness, 2026-12-09"
     }
   ]
 }
