@@ -21,3 +21,6 @@ jobs:
 
       - name: Run publication auditor
         run: python3 90_AUTOMATION/PIPELINES/audit_publication.py .
+
+      - name: Lint instruction text
+        run: python3 90_AUTOMATION/PIPELINES/lint_harness_docs.py

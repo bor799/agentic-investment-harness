@@ -53,8 +53,12 @@ CORPUS_FILES = ("AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "01_道/CONSTITUTIO
 MUST_HAVE_FRONTMATTER = ("00_HOME/", "02_术/TRADING_SYSTEM/", "02_术/SKILLS/")
 FRONTMATTER_KEYS = ("title", "date", "updated", "layer", "primary_role", "status", "authored_by",
                     "source_type", "human_reviewed", "decision_authority")
-BUDGETS = {"AGENTS.md": 6 * 1024, "CLAUDE.md": 1024}
-AGENT_BUDGET = 2 * 1024
+# Ablation 2026-12-09 (inv, glm-5.3-flash, 2 tasks x 3x3): the 6 KiB target FAILED its
+# ablation - the full 13.4 KB root beat the 8.6 KB domain-only rewrite by +5.45 median S
+# (pooled) and the docs layer beat minimal by +3.75.  Budgets are therefore a NO-GROWTH
+# ratchet pinned slightly above the current ablation-winning sizes, not an aspiration.
+BUDGETS = {"AGENTS.md": 16 * 1024 - 256, "CLAUDE.md": 2 * 1024}
+AGENT_BUDGET = 3200
 RETIRED = {"retired", "superseded", "archived", "historical_only"}
 TOP_DIRS = ("00_HOME", "01_道", "02_术", "03_STATE", "04_CASE_GYM", "05_EVIDENCE_META", "90_AUTOMATION",
             "99_ARCHIVE", "归档", "分析报告", ".claude", ".codex", ".github")
@@ -237,9 +241,12 @@ def lint(root: Path, selected=None) -> list[dict]:
         if not lines or lines[0] != "@AGENTS.md":
             findings.append(_f("D07", "CLAUDE.md", 1, "first line must be `@AGENTS.md`"))
         body = "\n".join(lines[1:])
+        # ablation 2026-12-09 kept the full root text (A) over the shim-only
+        # rewrite (B): restated adapter notes cost nothing measurable, so this
+        # is a style hint (WARN), not a gate.
         for tok in CLAUDE_FORBIDDEN:
             if tok in body:
-                findings.append(_f("D07", "CLAUDE.md", 1, f"restates a rule that belongs in AGENTS.md: {tok!r}"))
+                findings.append(_f("D07", "CLAUDE.md", 1, f"restates a rule that belongs in AGENTS.md: {tok!r}", "WARN"))
     return sorted(findings, key=lambda f: (f["path"], f["line"], f["rule"]))
 
 

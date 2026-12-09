@@ -87,14 +87,17 @@ class LintHarnessDocsTests(unittest.TestCase):
         self.assertEqual(rules(self.use(**{"90_AUTOMATION/PROMPTS/OLD_INDEX.md": FM.format(status="retired", body=body)})), [])
 
     def test_d06_context_budget(self):
-        root = self.use(**{"AGENTS.md": "# AGENTS\n\n" + ("x" * 7000) + "\n",
-                           ".claude/agents/big.md": "---\nname: big\ndescription: d\ntools: [\"Read\"]\n---\n" + ("y" * 3000) + "\n"})
+        root = self.use(**{"AGENTS.md": "# AGENTS\n\n" + ("x" * 17000) + "\n",
+                           ".claude/agents/big.md": "---\nname: big\ndescription: d\ntools: [\"Read\"]\n---\n" + ("y" * 4000) + "\n"})
         self.assertEqual(sorted((f["rule"], f["path"]) for f in rules(root)), [("D06", ".claude/agents/big.md"), ("D06", "AGENTS.md")])
 
     def test_d07_claude_md_is_an_import_not_a_rulebook(self):
         root = self.use(**{"CLAUDE.md": "@AGENTS.md\n\n写入 canonical 文件前必须运行 Validator。\n"})
-        self.assertEqual([f["rule"] for f in rules(root)], ["D07"])
-        self.assertEqual([f["rule"] for f in rules(self.use(**{"CLAUDE.md": "# Claude\n\n@AGENTS.md\n"}))], ["D07"])
+        d07 = [f for f in lint.lint(root) if f["rule"] == "D07" and f["severity"] == "WARN"]
+        self.assertEqual([f["rule"] for f in d07], ["D07"])
+        # the structural import contract stays ERROR; only restatement is WARN
+        struct = [f for f in lint.lint(self.use(**{"CLAUDE.md": "# Claude\n\n@AGENTS.md\n"})) if f["rule"] == "D07" and f["severity"] == "ERROR"]
+        self.assertEqual([f["message"] for f in struct], ["first line must be `@AGENTS.md`"])
 
     def test_d08_six_action_list_must_match_validator_enum(self):
         drift = "# AGENTS\n\n动作只用：不投入 / 继续观察 / 建立验证仓。\n"
